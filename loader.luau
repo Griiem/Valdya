@@ -97,7 +97,7 @@ Valdya.Window = UI:CreateWindow({
             }) 
         end
     },
-    Theme = "CottonCandy",
+    Theme = "Mellowsi",
 })
 
 local VersionTag = Valdya.Window:Tag({
