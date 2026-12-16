@@ -7,7 +7,7 @@ local Window = Valdya.Window
 
 -- abas
 Valdya.Tabs.Main = Window:Tab({ Title = "Main", Icon = "house" })
-Valdya.Tabs.Settings = Window:Tab({ Title = "Settings", Icon = "settings" })
+Valdya.Tabs.Settings = Window:Tab({ Title = "dada", Icon = "settings" })
 
 -- configurações
 Valdya.Config.Example = false
