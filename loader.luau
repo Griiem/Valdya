@@ -97,7 +97,7 @@ Valdya.Window = UI:CreateWindow({
             }) 
         end
     },
-    Theme = "Crimson",
+    Theme = "CottonCandy",
 })
 
 local VersionTag = Valdya.Window:Tag({
@@ -126,3 +126,9 @@ if not ok then
         Duration = 5,
     })
 end
+
+Valdya.Tabs.Settings = Valdya.Window:Tab({
+    Title = "Settings",
+    Icon = "cog",
+    ShowTabTitle = true,
+})
