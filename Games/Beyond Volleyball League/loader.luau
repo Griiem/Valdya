@@ -1,1 +1,1 @@
-print("Carregou!")
+return print("Carregou!")
