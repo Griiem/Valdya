@@ -93,3 +93,9 @@ local VersionTag = Valdya.Window:Tag({
 
 --
 
+Valdya.SupportedGames = {
+    ["Beyond Volleyball League"] = {
+        name = "Beyond Volleyball League",
+        id = 104505597931201
+    }
+}
