@@ -1,39 +1,57 @@
-local windUI_version = "1.6.66"
-local windUI_url = "https://github.com/Footagesus/WindUI/releases/download/" .. windUI_version .. "/main.lua"
+local env = getgenv()
 
-getgenv().Valdya = {
-    windUI = {},
+local old = env.Valdya
+if old then
+    for _, connection in old.Connections or {} do
+        connection:Disconnect()
+    end
+    if old.Window then
+        pcall(function() old.Window:Destroy() end)
+    end
+end
+
+local WINDUI_VERSION = "1.6.66"
+local WINDUI_URL = `https://github.com/Footagesus/WindUI/releases/download/{WINDUI_VERSION}/main.lua`
+
+local loaded, UI = pcall(function()
+    return loadstring(game:HttpGet(WINDUI_URL))()
+end)
+
+if not loaded or not UI then
+    error(`WindUI couldn't load: {UI}`)
+end
+
+local BASE_RAW = "https://raw.githubusercontent.com/Griiem/Valdya/refs/heads/main/"
+
+local SupportedGames = {
+    [10763804431] = {
+        name = "Beyond Volleyball League",
+        url = BASE_RAW .. "Games/Beyond%20Volleyball%20League/loader.luau",
+    },
+}
+
+local currentGame = SupportedGames[game.GameId]
+
+if not currentGame then
+    print(`Game is not supported: {game.GameId}`)
+    UI:Notify({
+        Title = "Game is not supported",
+        Content = `Game Id: {game.GameId}`,
+        Icon = "circle-x",
+        Duration = 3,
+    })
+    return
+end
+
+env.Valdya = {
+    windUI = UI,
     Window = nil,
-
     Tabs = {},
     Config = {},
     Functions = {},
     Connections = {},
-} 
-
-
-local loaded, WindUI = pcall(function ()
-    getgenv().Valdya.windUI = loadstring(game:HttpGet(windUI_url))()
-    return getgenv().Valdya.windUI
-end)
-
-if not loaded or not WindUI then
-    error(`wind ui coundt load: {tostring(WindUI)}`)
-end
-
-local Valdya = getgenv().Valdya
-local UI = Valdya.windUI
-
-Valdya.git_urls = {
-    base = "https://github.com/Griiem/Valdya",
-    loader = "https://raw.githubusercontent.com/Griiem/Valdya/refs/heads/main/loader.luau",
-    games = "https://github.com/Griiem/Valdya/tree/main/Games",
-
-    games_urls = {
-        BloxStrike = "https://github.com/Griiem/Valdya/tree/main/Games/BloxStrike"
-    }
-    
 }
+local Valdya = env.Valdya
 
 Valdya.Window = UI:CreateWindow({
     Title = "Valdya",
@@ -41,7 +59,7 @@ Valdya.Window = UI:CreateWindow({
     Author = nil,
     Folder = "Valdya",
     Size = UDim2.fromScale(.15, .267),
-    Transparent = .5,
+    Transparent = true,
     Resizable = true,
     HideSearchBar = false,
     ScrollBarEnabled = true,
@@ -79,7 +97,6 @@ Valdya.Window = UI:CreateWindow({
             }) 
         end
     },
-
     Theme = "Crimson",
 })
 
@@ -91,11 +108,21 @@ local VersionTag = Valdya.Window:Tag({
     Border = true,
 })
 
---
+--\\
 
-Valdya.SupportedGames = {
-    ["Beyond Volleyball League"] = {
-        name = "Beyond Volleyball League",
-        id = 104505597931201
-    }
-}
+Valdya.currentGame = currentGame
+
+local ok, err = pcall(function()
+    local chunk = assert(loadstring(game:HttpGet(currentGame.url)))
+    chunk()
+end)
+
+if not ok then
+    warn(`[Valdya] failed to load {currentGame.name}: {err}`)
+    UI:Notify({
+        Title = "Failed to load",
+        Content = currentGame.name,
+        Icon = "circle-x",
+        Duration = 5,
+    })
+end
