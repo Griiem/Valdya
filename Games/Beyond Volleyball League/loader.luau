@@ -3,22 +3,32 @@ if not Valdya or not Valdya.Window then
     error("[Valdya] run the main loader first")
 end
 
-local Window = Valdya.Window
+local BASE = "https://raw.githubusercontent.com/Griiem/Valdya/refs/heads/main/Games/Beyond%20Volleyball%20League/tabs/"
 
-Valdya.Tabs.Main = Window:Tab({ Title = "Main", Icon = "house" })
+local TabFiles = {
+    "player.luau",
+}
 
-Valdya.Config.Example = false
+local Loaded, Failed = {}, {}
 
-function Valdya.Functions.setExample(value)
-    Valdya.Config.Example = value
-    print("Example:", value)
+for _, fileName in ipairs(TabFiles) do
+    local ok, err = pcall(function()
+        local source = game:HttpGet(BASE .. fileName)
+        local chunk = assert(loadstring(source, "=" .. fileName))
+        chunk()
+    end)
+
+    if ok then
+        table.insert(Loaded, fileName)
+    else
+        table.insert(Failed, fileName)
+        warn(`[Valdya] failed to load tab {fileName}: {err}`)
+    end
 end
 
-
-Valdya.Tabs.Main:Toggle({
-    Title = "Example",
-    Value = Valdya.Config.Example,
-    Callback = Valdya.Functions.setExample,
+Valdya.windUI:Notify({
+    Title = "Valdya",
+    Content = `Tabs loaded: {#Loaded}/{#TabFiles}` .. (#Failed > 0 and `\nFailed: {table.concat(Failed, ", ")}` or ""),
+    Icon = #Failed > 0 and "circle-x" or "check",
+    Duration = 4,
 })
-
-Valdya.Tabs.Main:Select()
