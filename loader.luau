@@ -28,6 +28,10 @@ local SupportedGames = {
         name = "Beyond Volleyball League",
         url = BASE_RAW .. "Games/Beyond%20Volleyball%20League/loader.luau",
     },
+    [9534705677] = {
+        name = "Sniper Arena",
+        url = BASE_RAW .. "Games/Sniper%20Arena/loader.luau",
+    }
 }
 
 local currentGame = SupportedGames[game.GameId]
