@@ -31,6 +31,10 @@ local SupportedGames = {
     [9534705677] = {
         name = "Sniper Arena",
         url = BASE_RAW .. "Games/Sniper%20Arena/loader.luau",
+    },
+    [4603394465] = {
+        name = "Strike Force",
+        url = BASE_RAW .. "Games/Strike%20Force/loader.luau"
     }
 }
 
