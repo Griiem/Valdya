@@ -108,6 +108,60 @@ Valdya.Window = UI:CreateWindow({
     Theme = "Mellowsi",
 })
 
+do
+	local UserInputService = game:GetService("UserInputService")
+	local RunService = game:GetService("RunService")
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "ValdyaMouse"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.Parent = (typeof(gethui) == "function" and gethui()) or game:GetService("CoreGui")
+
+	local modalButton = Instance.new("TextButton") -- Modal = true libera o mouse
+	modalButton.Size = UDim2.fromOffset(0, 0)
+	modalButton.BackgroundTransparency = 1
+	modalButton.Text = ""
+	modalButton.Modal = true
+	modalButton.Visible = false
+	modalButton.Parent = gui
+
+	local saved, isOpen, BIND = nil, false, "Valdya_MouseUnlock"
+
+	local function setMouse(open)
+		if open == isOpen then return end
+		isOpen = open
+		if open then
+			saved = { Behavior = UserInputService.MouseBehavior, Icon = UserInputService.MouseIconEnabled }
+			modalButton.Visible = true
+			RunService:BindToRenderStep(BIND, Enum.RenderPriority.Last.Value + 1, function()
+				UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+				UserInputService.MouseIconEnabled = true
+			end)
+		else
+			pcall(function() RunService:UnbindFromRenderStep(BIND) end)
+			modalButton.Visible = false
+			if saved then
+				UserInputService.MouseIconEnabled = saved.Icon
+				UserInputService.MouseBehavior = saved.Behavior
+				saved = nil
+			end
+		end
+	end
+
+	Valdya.Functions.SetMenuMouse = setMouse
+	pcall(function() Valdya.Window:OnOpen(function() setMouse(true) end) end)
+	pcall(function() Valdya.Window:OnClose(function() setMouse(false) end) end)
+
+	table.insert(Valdya.Connections, RunService.Heartbeat:Connect(function()
+		local closed = Valdya.Window.Closed
+		if type(closed) == "boolean" and (not closed) ~= isOpen then setMouse(not closed) end
+	end))
+
+	setMouse(true)
+	table.insert(Valdya.Connections, { Disconnect = function() setMouse(false); gui:Destroy() end })
+end
+
 local VersionTag = Valdya.Window:Tag({
     Title = "v0.0.1",
     Icon = "code",
